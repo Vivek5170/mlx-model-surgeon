@@ -1,0 +1,60 @@
+{
+  "name": "qwen3.5-9b-mlx-4bit-textonly",
+  "source": "/Users/vivek/.lmstudio/models/lmstudio-community/Qwen3.5-9B-MLX-4bit",
+  "target": "/Users/vivek/.lmstudio/models/lmstudio-community/Qwen3.5-9B-MLX-4bit-TextOnly",
+  "lms_model_id": "qwen3.5-9b-mlx-textonly",
+  "adapters": ["qwen3_5_mlx"],
+  "transforms": [
+    {
+      "type": "remove_modality",
+      "modality": "vision",
+      "files": [
+        "processor_config.json",
+        "preprocessor_config.json",
+        "video_preprocessor_config.json"
+      ],
+      "rules": {
+        "remove_config_keys": [
+          "vision_config",
+          "image_token_id",
+          "video_token_id",
+          "vision_start_token_id",
+          "vision_end_token_id"
+        ],
+        "remove_tokenizer_keys": [
+          "image_token",
+          "video_token",
+          "vision_bos_token",
+          "vision_eos_token"
+        ],
+        "remove_tokenizer_fields": [
+          "processor_class"
+        ],
+        "remove_tensor_prefixes": ["vision_tower."]
+      }
+    },
+    {
+      "type": "rewrite_template",
+      "files": ["chat_template.jinja", "tokenizer_config.json"],
+      "rules": {
+        "keep_tools": true,
+        "keep_thinking": true,
+        "strip_multimodal_branches": true
+      }
+    },
+    {
+      "type": "repack_weights",
+      "rules": {
+        "keep_prefixes": ["language_model."]
+      }
+    },
+    {
+      "type": "validate_load",
+      "command": "lms load qwen3.5-9b-mlx-textonly"
+    },
+    {
+      "type": "benchmark_chat",
+      "command": "lms chat qwen3.5-9b-mlx-textonly -p \"Say hello in one sentence.\" --stats -y"
+    }
+  ]
+}

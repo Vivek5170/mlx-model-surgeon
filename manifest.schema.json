@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/mlx-conversion-manifest.schema.json",
+  "title": "MLX Conversion Manifest",
+  "type": "object",
+  "required": ["name", "source", "target", "transforms"],
+  "properties": {
+    "name": { "type": "string" },
+    "source": { "type": "string" },
+    "target": { "type": "string" },
+    "lms_model_id": { "type": "string" },
+    "adapters": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "transforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "remove_modality",
+              "rewrite_template",
+              "rewrite_metadata",
+              "repack_weights",
+              "validate_load",
+              "benchmark_chat"
+            ]
+          },
+          "modality": { "type": "string" },
+          "files": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": []
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "default": {}
+          },
+          "remove_tokenizer_fields": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": []
+          },
+          "command": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}
