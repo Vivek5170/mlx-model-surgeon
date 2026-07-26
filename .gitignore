@@ -1,2 +1,3 @@
 .ruff_cache
 __pycache__
+mlx_conversion_toolkit.egg-info

@@ -96,7 +96,7 @@ There is a separate LM Studio backend issue outside this library.
 
 Relevant vendored file (path changes per LM Studio version):
 
-- `~/.lmstudio/extensions/backends/vendor/_amphibian/app-mlx-generate-mac26-arm64@31/lib/python3.11/site-packages/mlx_engine/cache_wrapper.py`
+- `/Users/vivek/.lmstudio/extensions/backends/vendor/_amphibian/app-mlx-generate-mac26-arm64@31/lib/python3.11/site-packages/mlx_engine/cache_wrapper.py`
 
 Current problem:
 
@@ -134,6 +134,31 @@ After applying the fix:
 2. Reopen LM Studio
 3. Load the model and repeat the same prompt twice
 4. The second request should show cached token reuse (e.g., `Prompt cache: using 11/12 tokens from cache`)
+
+## Prompt Cache History Capacity
+
+The prompt cache stores up to N snapshots for prefix reuse across turns. Default is 10, which at 32k context with q8 uses ~1.2 GB per snapshot (~12 GB total).
+
+**To reduce memory**, edit `mlx_engine/model_kit/model_kit.py` where `CacheWrapper` is created:
+
+```python
+self.cache_wrapper = CacheWrapper(
+    self.model,
+    max_kv_size,
+    kv_bits=kv_bits,
+    kv_group_size=kv_group_size,
+    quantized_kv_start=quantized_kv_start,
+    chunk_size=prefill_step_size,
+    history_capacity=6,  # Reduced from default 10
+)
+```
+
+At 32k context q8:
+- 10 snapshots = ~12 GB extra
+- 6 snapshots = ~7 GB extra
+- Each snapshot = active KV cache size (~1.2 GB)
+
+Adjust based on your RAM budget and conversation length needs.
 
 ## Safety Notes
 

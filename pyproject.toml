@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlx-conversion-toolkit"
+version = "0.1.0"
+description = "Convert LM Studio MLX model folders (remove modalities, repack weights, rewrite metadata)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "safetensors>=0.4.0",
+    "torch>=2.0.0",
+    "numpy>=1.24.0",
+    "jsonschema>=4.19.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.5.0",
+    "pytest>=7.4.0",
+]
+
+[tool.setuptools]
+py-modules = ["toolkit", "cli", "commands", "convert", "model_inspect", "manifest", "runtime_tools", "exceptions"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+select = ["E", "F", "I", "UP", "W"]
+ignore = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
